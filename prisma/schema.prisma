@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL") 
+}
+
+enum Theme {
+  INOVACAO
+  TECNOLOGIA
+  MARKETING
+  EMPREENDEDORISMO
+  AGRO
+}
+
+enum Status {
+  DISPONIVEL
+  ENCERRADO
+}
+
+model Course {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String
+  theme       Theme
+  imageUrl    String
+  classes     Class[]
+}
+
+model Class {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String
+  vacancies   Int
+  status      Status
+  startDate   DateTime
+  endDate     DateTime
+  courseId    Int
+  course      Course    @relation(fields: [courseId], references: [id])
+  enrollments Enrollment[]
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  name        String
+  email       String    @unique
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id      Int    @id @default(autoincrement())
+  userId  Int
+  classId Int
+  user    User   @relation(fields: [userId], references: [id])
+  class   Class  @relation(fields: [classId], references: [id])
+
+  @@unique([userId, classId]) // Impede matrícula duplicada na mesma turma
+}
